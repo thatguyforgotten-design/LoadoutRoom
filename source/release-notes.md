@@ -1,6 +1,6 @@
-LoadoutRoom v1.0.26 refreshes the desktop interface with a futuristic navy theme, cyan accents, sharper controls, and clearer current-rank display.
+LoadoutRoom v1.0.27 reshapes the desktop interface around an ink-black navigation rail and a spacious live-match overview, with rounded surfaces, compact status chips, and a player count.
 
-Rank lookup now matches season IDs without case sensitivity and uses the correct competitive tier map for each season. Failed public catalog requests can retry instead of leaving incomplete rank labels cached. Custom background text follows the updated palette, and saved colors keep a consistent format.
+The roster and armory remain in the main workspace. Rank lookup matches season IDs without case sensitivity and uses each season's competitive tier map. Failed public catalog requests can retry, and custom background text follows the current palette.
 
 Existing match stats, player loadouts, peak-rank episode and act, saved background customization, and permission-based updates remain included. Original credits and licenses are included. Python is bundled; no separate installation is needed.
 

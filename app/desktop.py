@@ -28,9 +28,9 @@ from src.desktop_colors import agent_color
 from src.windows_identity import set_process_identity, set_window_identity
 from src import desktop_appearance as appearance
 
-BG, PANEL, CARD, LINE = "#080B12", "#101722", "#161F2C", "#263344"
-FG, MUTED, CORAL, BLUE, RED = "#EAF4FF", "#8796A9", "#FF4655", "#38BDF8", "#FF4655"
-CYAN = "#63E4FF"
+BG, PANEL, CARD, LINE = "#080909", "#101211", "#171918", "#2B2D2B"
+FG, MUTED, CORAL, BLUE, RED = "#F2F4F1", "#9B9E9A", "#FF4655", "#38BDF8", "#FF4655"
+CYAN = "#A3F36B"
 
 
 def percent(value):
@@ -149,10 +149,10 @@ class TrackerWindow:
     def __init__(self, root, start_collector=True):
         self.root = root
         root.title("LoadoutRoom")
-        width = min(1320, max(1080, root.winfo_screenwidth() - 80))
+        width = min(1480, max(1160, root.winfo_screenwidth() - 80))
         height = min(900, max(700, root.winfo_screenheight() - 100))
         root.geometry(str(width) + "x" + str(height))
-        root.minsize(1080, 700)
+        root.minsize(1160, 700)
         root.configure(bg=BG)
         icon = Path(__file__).parent / "assets/Logo.ico"
         if icon.is_file():
@@ -238,9 +238,49 @@ class TrackerWindow:
         self.version_label.pack(side="right", padx=(16, 0))
         self.updated = self.label(foot, "No live match received", 9, MUTED)
         self.updated.pack(side="right")
-        head = tk.Frame(self.root, bg=BG, padx=24, pady=7)
+        workspace = tk.Frame(self.root, bg=BG)
+        workspace.pack(fill="both", expand=True, padx=10, pady=(8, 0))
+        rail = Surface(workspace, fill="#0D0F0E", border=LINE, padding=15, radius=16)
+        rail.configure(width=202)
+        rail.pack_propagate(False)
+        rail.pack(side="left", fill="y", padx=(0, 12), pady=(0, 8))
+        rail_body = rail.body
+        brand = tk.Frame(rail_body, bg=rail_body.cget("bg"))
+        brand.pack(fill="x", pady=(5, 20))
+        self.label(brand, "LOADOUT", 15, FG, True).pack(anchor="w")
+        self.label(brand, "ROOM  /  VALORANT", 8, CYAN, True).pack(anchor="w", pady=(2, 0))
+        self.label(rail_body, "WORKSPACE", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
+        self.nav_items = {}
+        for title, label in (("Home", "⌂  Home"), ("Match", "◉  Match roster"),
+                             ("Armory", "▤  Armory")):
+            button = tk.Button(rail_body, text=label, command=lambda key=title: self.navigate(key),
+                anchor="w", bg="#292B29" if title == "Home" else rail_body.cget("bg"),
+                fg=FG if title == "Home" else MUTED, activebackground="#242624",
+                activeforeground=FG, relief="flat", bd=0, padx=11, pady=10,
+                cursor="hand2", font=("Segoe UI Semibold", 10))
+            button.pack(fill="x", pady=2)
+            self.nav_items[title] = button
+        tk.Frame(rail_body, bg=LINE, height=1).pack(fill="x", pady=(15, 12))
+        self.label(rail_body, "APP", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
+        for title, label in (("Personalize", "⚙  Personalize"), ("Updates", "↻  Updates")):
+            button = tk.Button(rail_body, text=label,
+                command=lambda key=title: self.navigate(key), anchor="w",
+                bg=rail_body.cget("bg"), fg=MUTED, activebackground="#242624",
+                activeforeground=FG, relief="flat", bd=0, padx=11, pady=10,
+                cursor="hand2", font=("Segoe UI", 10))
+            button.pack(fill="x", pady=2)
+            self.nav_items[title] = button
+        rail_bottom = tk.Frame(rail_body, bg=rail_body.cget("bg"))
+        rail_bottom.pack(side="bottom", fill="x", pady=(12, 2))
+        self.label(rail_bottom, "CONNECTION", 8, MUTED, True).pack(anchor="w")
+        self.rail_connection = self.label(rail_bottom, "●  WAITING", 9, CYAN, True, anchor="w")
+        self.rail_connection.pack(anchor="w", pady=(5, 0))
+
+        main = tk.Frame(workspace, bg=BG)
+        main.pack(side="left", fill="both", expand=True, pady=(0, 8))
+        head = tk.Frame(main, bg=BG, padx=12, pady=7)
         head.pack(fill="x")
-        tk.Frame(self.root, bg=CYAN, height=1).pack(fill="x", padx=24)
+        tk.Frame(main, bg=LINE, height=1).pack(fill="x", padx=12)
         logo = tk.Canvas(head, width=42, height=42, bg=BG, highlightthickness=0)
         logo.pack(side="left", padx=(0, 13))
         try:
@@ -262,7 +302,7 @@ class TrackerWindow:
         self.customize_button.pack(side="right", padx=(8, 0))
         self.sample_button = self.button(head, "Show sample", self.toggle_sample)
         self.sample_button.pack(side="right")
-        meta = tk.Frame(self.root, bg=BG, padx=28)
+        meta = tk.Frame(main, bg=BG, padx=12)
         meta.pack(fill="x")
         self.connection = self.label(meta, "Open VALORANT. Connecting automatically...", 10, MUTED, anchor="w")
         self.connection.pack(side="left", fill="x", expand=True)
@@ -270,15 +310,41 @@ class TrackerWindow:
             self.root.attributes("-topmost", self.always_top.get()), bg=BG, fg=MUTED,
             selectcolor=CARD, activebackground=BG, activeforeground=FG,
             font=("Segoe UI", 9)).pack(side="right")
-        top = tk.Frame(self.root, bg=BG)
-        top.pack(fill="x", padx=20, pady=(6, 8))
+        hero_surface = Surface(main, fill=PANEL, border=LINE, padding=18, radius=16)
+        hero_surface.pack(fill="x", padx=12, pady=(9, 10))
+        hero = hero_surface.body
+        hero.columnconfigure(0, weight=1)
+        welcome = self.label(hero, "WELCOME BACK", 9, MUTED, True, anchor="w")
+        welcome.grid(row=0, column=0, sticky="w")
+        self.hero_title = self.label(hero, "Waiting for VALORANT", 24, FG, True, anchor="w")
+        self.hero_title.grid(row=1, column=0, sticky="w", pady=(3, 0))
+        self.hero_detail = self.label(hero, "Open the game to sync your live match.", 10,
+                                      MUTED, anchor="w")
+        self.hero_detail.grid(row=2, column=0, sticky="w", pady=(4, 0))
+        hero_metric = tk.Frame(hero, bg=PANEL)
+        hero_metric.grid(row=0, column=1, rowspan=3, sticky="e", padx=(18, 8))
+        self.hero_count = self.label(hero_metric, "—", 40, FG, True, anchor="e")
+        self.hero_count.pack(anchor="e")
+        self.label(hero_metric, "PLAYERS DETECTED", 8, MUTED, True, anchor="e").pack(anchor="e")
+        self.hero_bar = tk.Canvas(hero, height=7, bg=PANEL, highlightthickness=0)
+        self.hero_bar.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(14, 12))
+        self.hero_bar.bind("<Configure>", self.draw_hero_bar)
+        chips = tk.Frame(hero, bg=PANEL)
+        chips.grid(row=4, column=0, columnspan=2, sticky="w")
+        self.hero_state_chip = self.status_chip(chips, "●  CONNECTING", CYAN)
+        self.hero_map_chip = self.status_chip(chips, "⌖  MAP  /  —", MUTED)
+        self.hero_roster_chip = self.status_chip(chips, "☷  ROSTER  /  WAITING", MUTED)
+        self.update_hero()
+
+        top = tk.Frame(main, bg=BG)
+        top.pack(fill="x", padx=12, pady=(0, 9))
         stats_panel = tk.Frame(top, bg=PANEL, width=230)
         stats_panel.pack(side="left", fill="y", padx=(0, 12))
         roster_panel = tk.Frame(top, bg=BG)
         roster_panel.pack(side="left", fill="both", expand=True)
         left = roster_panel
-        inventory_panel = Surface(self.root, fill=PANEL, border=LINE, padding=14, radius=10)
-        inventory_panel.pack(fill="both", expand=True, padx=20, pady=(0, 8))
+        inventory_panel = Surface(main, fill=PANEL, border=LINE, padding=14, radius=14)
+        inventory_panel.pack(fill="both", expand=True, padx=12, pady=(0, 4))
         right = inventory_panel.body
         summaries = tk.Frame(stats_panel, bg=PANEL, pady=0)
         summaries.pack(fill="x")
@@ -381,6 +447,62 @@ class TrackerWindow:
         self.canvas.bind("<Configure>", self.resize_inventory)
         self.root.bind("<MouseWheel>", self.scroll_equipment, add="+")
         self.render_loadout()
+
+    def status_chip(self, parent, text, color):
+        chip = tk.Label(parent, text=tracked_text(text), bg=CARD, fg=color,
+                        padx=10, pady=5, font=("Segoe UI Semibold", 8),
+                        highlightthickness=1, highlightbackground=LINE)
+        chip.pack(side="left", padx=(0, 7))
+        return chip
+
+    def navigate(self, section):
+        for name, button in self.nav_items.items():
+            active = name == section
+            button.configure(bg="#292B29" if active else self.rail_connection.master.cget("bg"),
+                             fg=FG if active else MUTED)
+        if section == "Match":
+            self.filter_team("All")
+            self.roster_heading.focus_set()
+        elif section == "Armory":
+            self.weapon_button.focus_set()
+        elif section == "Personalize":
+            self.customize_menu()
+        elif section == "Updates":
+            self.update_menu()
+
+    def draw_hero_bar(self, event=None):
+        if not hasattr(self, "hero_bar"):
+            return
+        self.hero_bar.delete("all")
+        width = max(1, self.hero_bar.winfo_width())
+        colors = ("#FF4D35", "#F2286C", "#CC28B2", "#773BEA", "#354BFF", CYAN)
+        segment = max(1, width // len(colors))
+        for index, color in enumerate(colors):
+            left = index * segment
+            right = width if index == len(colors) - 1 else (index + 1) * segment
+            self.hero_bar.create_rectangle(left, 1, right, 6, fill=color, outline="")
+
+    def update_hero(self, snapshot=None):
+        players = (snapshot or {}).get("players", [])
+        count = len(players)
+        sample = bool((snapshot or {}).get("sample"))
+        if sample:
+            title, state, color = "Sample match overview", "●  SAMPLE PREVIEW", CYAN
+        elif count:
+            title, state, color = "Live match detected", "●  LIVE MATCH", CYAN
+        else:
+            title, state, color = "Waiting for VALORANT", "●  CONNECTING", MUTED
+        detail = (snapshot or {}).get("state") or "Open the game to sync your live match."
+        map_name = (snapshot or {}).get("map")
+        if map_name:
+            detail += "  ·  " + map_name
+        self.hero_title.config(text=title)
+        self.hero_detail.config(text=detail)
+        self.hero_count.config(text=str(count) if count else "—")
+        self.hero_state_chip.config(text=tracked_text(state), fg=color)
+        self.hero_map_chip.config(text=tracked_text("⌖  MAP  /  " + (map_name or "—")))
+        self.hero_roster_chip.config(text=tracked_text(
+            "☷  ROSTER  /  " + (str(count) + " PLAYERS" if count else "WAITING")))
 
     def draw_team_bar(self, name):
         bar, color = self.team_bars[name]
@@ -668,6 +790,7 @@ class TrackerWindow:
                 latest_snapshot = event[1]
             elif kind == "status" and not self.sample:
                 self.connection.config(text=event[1], fg=appearance.text_colors(self.background_color)[1])
+                self.rail_connection.config(text="●  SYNCING", fg=CYAN)
             elif kind == "image":
                 url, data = event[1], event[2]
                 self.pending.discard(url)
@@ -688,6 +811,9 @@ class TrackerWindow:
     def apply_snapshot(self, snapshot):
         self.snapshot = snapshot
         players = snapshot.get("players", [])
+        self.update_hero(snapshot)
+        self.rail_connection.config(text="●  SAMPLE" if snapshot.get("sample") else "●  LIVE",
+                                    fg=CYAN)
         summary = team_summary(players)
         self.connection.config(text=snapshot.get("state", "") + (" | " + snapshot["map"] if snapshot.get("map") else ""),
                                fg=CORAL if snapshot.get("sample") else appearance.text_colors(self.background_color)[0])
@@ -1012,4 +1138,5 @@ if __name__ == "__main__":
             except Exception:
                 pass
             raise
+
 

@@ -30,9 +30,20 @@ def peak_label(player):
     return rank + " · " + (player.get("peakEpisode") or "Episode unavailable")
 
 
+def tier_map_for(season_id, tier_maps):
+    key = str(season_id or "").casefold()
+    if not key:
+        return None
+    return next((mapping for season, mapping in (tier_maps or {}).items()
+                 if str(season).casefold() == key and isinstance(mapping, dict)), None)
+
+
 def competitive_stats(mmr, season_id, tier_maps=None, season_names=None):
     seasonal = ((mmr or {}).get("QueueSkills") or {}).get("competitive") or {}
-    season = (seasonal.get("SeasonalInfoBySeasonID") or {}).get(season_id) or {}
+    histories = seasonal.get("SeasonalInfoBySeasonID") or {}
+    season_key = str(season_id or "").casefold()
+    season = next((value for key, value in histories.items()
+                   if str(key).casefold() == season_key and isinstance(value, dict)), {})
     games = season.get("NumberOfGames")
     wins = season.get("NumberOfWinsWithPlacements")
     if wins is None:
@@ -40,9 +51,14 @@ def competitive_stats(mmr, season_id, tier_maps=None, season_names=None):
     valid = (isinstance(games, int) and not isinstance(games, bool) and games > 0
              and isinstance(wins, int) and not isinstance(wins, bool) and 0 <= wins <= games)
     tier = season.get("CompetitiveTier")
-    rank = RANK_NAMES[tier] if isinstance(tier, int) and 0 <= tier < len(RANK_NAMES) else "Unavailable"
+    current_map = tier_map_for(season_id, tier_maps)
+    valid_tier = isinstance(tier, int) and not isinstance(tier, bool)
+    mapped_rank = current_map.get(tier) if current_map and valid_tier else None
+    rank = (mapped_rank if mapped_rank in RANK_NAMES else
+            RANK_NAMES[tier] if valid_tier and 0 <= tier < len(RANK_NAMES) else "Unavailable")
+    current_act_key = season_key
     peaks = []
-    for act_id, history in (seasonal.get("SeasonalInfoBySeasonID") or {}).items():
+    for act_id, history in histories.items():
         if not isinstance(history, dict):
             continue
         candidates = [history.get("CompetitiveTier")]
@@ -52,9 +68,9 @@ def competitive_stats(mmr, season_id, tier_maps=None, season_names=None):
         for candidate in candidates:
             if not isinstance(candidate, int) or isinstance(candidate, bool) or not 3 <= candidate < len(RANK_NAMES):
                 continue
-            names = (tier_maps or {}).get(act_id)
+            names = tier_map_for(act_id, tier_maps)
             # Older acts used different Immortal/Radiant IDs. Never guess their names.
-            if names is None and act_id != season_id and candidate >= 21:
+            if names is None and str(act_id).casefold() != current_act_key and candidate >= 21:
                 continue
             name = names.get(candidate) if names is not None else RANK_NAMES[candidate]
             if name in RANK_NAMES:

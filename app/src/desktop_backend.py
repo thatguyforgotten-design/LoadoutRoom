@@ -209,8 +209,11 @@ class Collector(threading.Thread):
             catalogs = {normalize_id(c.get("uuid")): {t["tier"]: str(t.get("tierName", "")).title()
                         for t in c.get("tiers", []) if isinstance(t, dict) and isinstance(t.get("tier"), int)}
                         for c in public_catalog("competitivetiers") if isinstance(c, dict)}
-            self.tier_maps = {s.get("seasonUuid") or s.get("uuid"): catalogs.get(normalize_id(s.get("competitiveTiersUuid")))
-                              for s in public_catalog("seasons/competitive") if isinstance(s, dict)}
+            seasons = [s for s in public_catalog("seasons/competitive") if isinstance(s, dict)]
+            if catalogs and seasons:
+                self.tier_maps = {normalize_id(s.get("seasonUuid") or s.get("uuid")):
+                                  catalogs.get(normalize_id(s.get("competitiveTiersUuid")))
+                                  for s in seasons if s.get("seasonUuid") or s.get("uuid")}
         weapons = merge_weapons(public_catalog("weapons"))
         buddies = {normalize_id(b.get("uuid")): b for b in public_catalog("buddies") if isinstance(b, dict)}
         try:

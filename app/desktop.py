@@ -28,10 +28,9 @@ from src.desktop_colors import agent_color
 from src.windows_identity import set_process_identity, set_window_identity
 from src import desktop_appearance as appearance
 
-BG, PANEL, CARD, LINE = "#0b0e14", "#131822", "#171E2B", "#252C37"
-FG, MUTED, CORAL, BLUE, RED = "#F4F7FA", "#8B95A5", "#FF4655", "#38BDF8", "#FF4655"
-
-GOLD = "#e6c58a"
+BG, PANEL, CARD, LINE = "#080B12", "#101722", "#161F2C", "#263344"
+FG, MUTED, CORAL, BLUE, RED = "#EAF4FF", "#8796A9", "#FF4655", "#38BDF8", "#FF4655"
+CYAN = "#63E4FF"
 
 
 def percent(value):
@@ -241,6 +240,7 @@ class TrackerWindow:
         self.updated.pack(side="right")
         head = tk.Frame(self.root, bg=BG, padx=24, pady=7)
         head.pack(fill="x")
+        tk.Frame(self.root, bg=CYAN, height=1).pack(fill="x", padx=24)
         logo = tk.Canvas(head, width=42, height=42, bg=BG, highlightthickness=0)
         logo.pack(side="left", padx=(0, 13))
         try:
@@ -249,12 +249,12 @@ class TrackerWindow:
         except (OSError, tk.TclError):
             logo.create_text(21, 21, text="LR", fill=CORAL, font=("Segoe UI", 18, "bold"))
         self.label(head, "Loadout", 25, bold=True).pack(side="left")
-        self.label(head, "Room", 25, color=GOLD).pack(side="left")
+        self.label(head, "Room", 25, color=CYAN).pack(side="left")
         refresh_button = self.button(head, "Refresh match", self.refresh, True)
-        refresh_button.configure(highlightthickness=1, highlightbackground="#8A3542",
-                                 activebackground="#FF6875", padx=18, pady=10)
-        refresh_button.bind("<Enter>", lambda event: refresh_button.configure(bg="#FF5968", highlightbackground="#B84552"))
-        refresh_button.bind("<Leave>", lambda event: refresh_button.configure(bg=CORAL, highlightbackground="#8A3542"))
+        refresh_button.configure(bg=CYAN, fg=BG, highlightthickness=1,
+                                 highlightbackground="#24677A", activebackground="#A0F1FF", padx=18, pady=10)
+        refresh_button.bind("<Enter>", lambda event: refresh_button.configure(bg="#91EEFF", highlightbackground="#4BC9E8"))
+        refresh_button.bind("<Leave>", lambda event: refresh_button.configure(bg=CYAN, highlightbackground="#24677A"))
         refresh_button.pack(side="right", padx=(10, 0))
         self.update_button = self.button(head, "Updates", self.update_menu)
         self.update_button.pack(side="right", padx=(8, 0))
@@ -311,7 +311,7 @@ class TrackerWindow:
         self.leader.grid(row=2, column=0, sticky="ew", pady=(3, 0))
         self.label(summaries, "Average player win rate this act in Competitive. Not a match-win prediction.",
                    8, MUTED, anchor="w", wraplength=260, justify="left").grid(row=3, column=0, sticky="ew", pady=(3, 4))
-        self.roster_heading = self.label(left, "MATCH ROSTER", 10, color=GOLD, bold=True, anchor="w")
+        self.roster_heading = self.label(left, "MATCH ROSTER", 10, color=CYAN, bold=True, anchor="w")
         self.roster_heading.pack(fill="x", pady=(0, 3))
         teams = tk.Frame(left, bg=PANEL)
         teams.pack(fill="x", pady=(0, 3))
@@ -347,7 +347,11 @@ class TrackerWindow:
         self.player_title.pack(fill="x")
         self.player_subtitle = self.label(right, "Select a player to inspect their weapons.", 10, MUTED, anchor="w")
         self.player_subtitle.pack(fill="x", pady=(5, 4))
-        self.peak_label = self.label(right, "PEAK RANK  /  Select a player", 10, GOLD, anchor="w")
+        self.rank_badge = tk.Label(right, text=tracked_text("CURRENT RANK  /  WAITING"),
+            bg="#102631", fg=CYAN, padx=9, pady=4, highlightthickness=1,
+            highlightbackground="#214657", font=("Segoe UI Semibold", 8), anchor="w")
+        self.rank_badge.pack(anchor="w", pady=(0, 5))
+        self.peak_label = self.label(right, "PEAK RANK  /  Select a player", 10, CYAN, anchor="w")
         self.peak_label.pack(fill="x", pady=(0, 4))
         self.hs_label = self.label(right, "HS%: select a player", 9, MUTED, anchor="w")
         self.hs_label.pack(fill="x", pady=(0, 8))
@@ -363,7 +367,7 @@ class TrackerWindow:
                           relief="flat", highlightthickness=1, highlightbackground=LINE,
                           highlightcolor=BLUE, font=("Segoe UI", 10), width=16)
         search.pack(side="left", fill="x", expand=True, ipady=7)
-        self.label(right, "THE ARMORY  /  EQUIPPED COLLECTION", 8, GOLD, anchor="w").pack(fill="x", pady=(0, 7))
+        self.label(right, "THE ARMORY  /  EQUIPPED COLLECTION", 8, CYAN, anchor="w").pack(fill="x", pady=(0, 7))
         canvas_box = tk.Frame(right, bg=PANEL)
         canvas_box.pack(fill="both", expand=True)
         self.canvas = tk.Canvas(canvas_box, bg=PANEL, highlightthickness=0, yscrollincrement=24)
@@ -745,7 +749,9 @@ class TrackerWindow:
                     relief="flat", bd=0, padx=5, pady=6, cursor="hand2",
                     font=("Segoe UI", 9), wraplength=140, justify="left")
             button = self.player_buttons[subject]
-            text = player.get("name", "") + "\n" + player.get("agent", "") + " · " + percent(player.get("winRate")) + "\n" + player.get("rank", "Unavailable") + " | Peak " + player.get("peakRank", "Unavailable")
+            text = (player.get("name", "") + "\n" + player.get("agent", "") + " · " +
+                    percent(player.get("winRate")) + "\nRank " + player.get("rank", "Unavailable") +
+                    "\nPeak " + player.get("peakRank", "Unavailable"))
             color = agent_color(player)
             team = player.get("team")
             selected_bg = "#123047" if team == "Blue" else "#3A2029" if team == "Red" else "#202938"
@@ -781,9 +787,9 @@ class TrackerWindow:
 
     def image_label(self, card, url, standard=False):
         if self.sample:
-            body_color = "#444b53" if standard else "#b7a5e8"
-            metal_color = "#282e35" if standard else "#7b7498"
-            edge_color = "#69727d" if standard else "#8b83ad"
+            body_color = "#444b53" if standard else "#58BED0"
+            metal_color = "#282e35" if standard else "#245B6C"
+            edge_color = "#69727d" if standard else "#9BEFFF"
             preview = tk.Canvas(card, height=75, bg=card.cget("bg"), highlightthickness=0)
             preview.pack(fill="x", pady=(8, 10))
             preview.create_line(35, 32, 220, 32, fill=edge_color, width=6, capstyle="round")
@@ -850,9 +856,10 @@ class TrackerWindow:
         player = next((p for p in (self.snapshot or {}).get("players", []) if p["id"] == self.selected), None)
         columns = max(1, min(5, self.canvas.winfo_width() // 220))
         if player:
+            self.rank_badge.config(text=tracked_text(("CURRENT RANK  /  " + str(player.get("rank", "Unavailable"))).upper()))
             self.peak_label.config(text="PEAK RANK  /  " + peak_label(player))
             self.player_title.config(text=player["name"], fg=agent_color(player))
-            self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  " + str(player.get("rank", "Unavailable")) + "  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapons equipped" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
+            self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapons equipped" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
         equipment = [player["id"], player.get("weapons", [])] if player else None
         key = json.dumps([equipment, self.sample, self.search.get(), self.weapon_filter.get(), columns], sort_keys=True)
         if key == self.render_key:
@@ -865,6 +872,7 @@ class TrackerWindow:
         if not player:
             self.player_title.config(text="ALL EQUIPPED SKINS", fg=FG)
             self.player_subtitle.config(text="No player selected")
+            self.rank_badge.config(text=tracked_text("CURRENT RANK  /  WAITING"))
             self.peak_label.config(text="PEAK RANK  /  Select a player")
             empty = tk.Frame(self.cards, bg=PANEL)
             empty.pack(fill="both", expand=True)
@@ -890,7 +898,8 @@ class TrackerWindow:
                        justify="center").pack(pady=(9, 0))
             return
         self.player_title.config(text=player["name"], fg=agent_color(player))
-        self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  " + str(player.get("rank", "Unavailable")) + "  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapons equipped" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
+        self.rank_badge.config(text=tracked_text(("CURRENT RANK  /  " + str(player.get("rank", "Unavailable"))).upper()))
+        self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapons equipped" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
         weapons = player.get("weapons", [])
         choices = ["All weapons"] + sorted(set(w.get("weapon", "Unknown weapon") for w in weapons))
         self.weapon_choices = choices
@@ -909,8 +918,8 @@ class TrackerWindow:
             surface = Surface(self.cards, fill=CARD, border=LINE, padding=14, radius=10)
             surface.grid(row=index // columns, column=index % columns, sticky="nsew", pady=(0, 13), padx=(0, 10))
             card = surface.body
-            tk.Frame(card, bg=GOLD, height=2).pack(fill="x", pady=(0, 10))
-            self.label(card, str(item.get("weapon", "Unknown weapon")).upper(), 9, GOLD, True).pack(anchor="w")
+            tk.Frame(card, bg=CYAN, height=2).pack(fill="x", pady=(0, 10))
+            self.label(card, str(item.get("weapon", "Unknown weapon")).upper(), 9, CYAN, True).pack(anchor="w")
             self.image_label(card, item.get("skinDisplayIcon"), standard=str(item.get("skinDisplayName", "")).casefold().startswith("standard "))
             self.label(card, item.get("skinDisplayName") or "Unknown skin", 12, bold=True,
                        wraplength=210, justify="left").pack(anchor="w", pady=(3, 0))

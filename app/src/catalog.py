@@ -6,7 +6,6 @@ The extracted dataset documents that its UUIDs are the game's own identifiers.
 Unknown skin IDs remain unknown; they are never silently called Standard.
 """
 from copy import deepcopy
-from functools import lru_cache
 from uuid import UUID
 import requests
 from src.constants import WEAPONS, sockets
@@ -35,14 +34,21 @@ def normalize_id(value):
         return str(value).lower()
 
 
-@lru_cache(maxsize=8)
+_PUBLIC_CATALOG_CACHE = {}
+
+
 def public_catalog(table):
     """Fetch once per process. No account credentials go to this public endpoint."""
+    if table in _PUBLIC_CATALOG_CACHE:
+        return _PUBLIC_CATALOG_CACHE[table]
     try:
         response = requests.get("https://valorant-api.com/v1/" + table, timeout=12)
         response.raise_for_status()
         data = response.json().get("data", [])
-        return data if isinstance(data, list) else []
+        if isinstance(data, list):
+            _PUBLIC_CATALOG_CACHE[table] = data
+            return data
+        return []
     except (requests.RequestException, ValueError, TypeError, AttributeError):
         return []
 

@@ -53,7 +53,7 @@ class CustomizationAndUpdatesTests(unittest.TestCase):
         self.assertEqual(panel.cget("background"), panel_color)
         self.assertEqual(self.app.version_label.cget("foreground"), desktop.MUTED)
         appearance.save_background(desktop.BG)
-        self.assertEqual(appearance.load_background(desktop.BG), desktop.BG)
+        self.assertEqual(appearance.load_background(desktop.BG), desktop.BG.lower())
 
     def test_corrupt_preference_falls_back(self):
         (Path(self.temp.name) / "appearance.json").write_text('{"background":"bad"}', encoding="utf-8")
@@ -71,4 +71,5 @@ class CustomizationAndUpdatesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

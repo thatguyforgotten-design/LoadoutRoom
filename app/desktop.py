@@ -1035,7 +1035,7 @@ class TrackerWindow:
             self.rank_badge.config(text=tracked_text(("CURRENT RANK  /  " + str(player.get("rank", "Unavailable"))).upper()))
             self.peak_label.config(text="PEAK RANK  /  " + peak_label(player))
             self.player_title.config(text=player["name"], fg=agent_color(player))
-            self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapons equipped" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
+            self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapon slots shown" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
         equipment = [player["id"], player.get("weapons", [])] if player else None
         key = json.dumps([equipment, self.sample, self.search.get(), self.weapon_filter.get(), columns], sort_keys=True)
         if key == self.render_key:
@@ -1075,7 +1075,7 @@ class TrackerWindow:
             return
         self.player_title.config(text=player["name"], fg=agent_color(player))
         self.rank_badge.config(text=tracked_text(("CURRENT RANK  /  " + str(player.get("rank", "Unavailable"))).upper()))
-        self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapons equipped" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
+        self.player_subtitle.config(text=player["agent"] + "  |  " + player["team"] + " team  |  Win rate " + percent(player.get("winRate")) + "  |  " + str(len(player.get("weapons", []))) + " weapon slots shown" + "\nLevel " + str(player.get("level") if player.get("level") is not None else "Hidden") + "  |  RR " + str(player.get("rr") if player.get("rr") is not None else "N/A") + "  |  Games " + str(player.get("games") if player.get("games") is not None else "N/A"))
         weapons = player.get("weapons", [])
         choices = ["All weapons"] + sorted(set(w.get("weapon", "Unknown weapon") for w in weapons))
         self.weapon_choices = choices

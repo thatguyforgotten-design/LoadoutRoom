@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 import requests
 from src.catalog import (public_catalog, merge_weapons, normalize_id, resolve_weapon,
+                         complete_weapon_loadout,
                          WARDEN_ID, WARDEN_SKINS)
 from src.desktop_stats import competitive_stats, visible_identity, team_summary, headshot_stats, season_labels
 
@@ -251,6 +252,7 @@ class Collector(threading.Thread):
                 buddy = buddies.get(record.get("skin_buddy"), {})
                 record["buddy_displayIcon"] = buddy.get("displayIcon")
                 items.append(record)
+            items = complete_weapon_loadout(items, weapons)
             team = p.get("TeamID") or (details.get("AllyTeam") or {}).get("TeamID") or "Other"
             rows[index] = {"id": subject, "name": name, "agent": agent_name, "level": level,
                            "team": team, "agentColor": next(iter(agent.get("backgroundGradientColors") or []), None), "weapons": items, **stats}
@@ -354,3 +356,4 @@ class HeadshotCollector(threading.Thread):
                 self.events.put(("headshots", subject, result))
         finally:
             client.close()
+

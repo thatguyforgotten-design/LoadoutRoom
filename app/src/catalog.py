@@ -58,7 +58,8 @@ def merge_weapons(weapons):
     result = deepcopy([w for w in weapons if isinstance(w, dict)])
     warden = next((w for w in result if normalize_id(w.get("uuid")) == WARDEN_ID), None)
     if warden is None:
-        warden = {"uuid": WARDEN_ID, "displayName": "Warden", "skins": []}
+        warden = {"uuid": WARDEN_ID, "displayName": "Warden",
+                  "defaultSkinUuid": WARDEN_SKINS[0][0], "skins": []}
         result.append(warden)
     if not warden.get("displayName"):
         warden["displayName"] = "Warden"
@@ -66,6 +67,8 @@ def merge_weapons(weapons):
         warden["displayIcon"] = WARDEN_SKINS[0][2]
     if not isinstance(warden.get("skins"), list):
         warden["skins"] = []
+    if not warden.get("defaultSkinUuid"):
+        warden["defaultSkinUuid"] = WARDEN_SKINS[0][0]
     for skin_id, name, image in WARDEN_SKINS:
         skin = next((s for s in warden["skins"] if isinstance(s, dict)
                      and normalize_id(s.get("uuid")) == skin_id), None)
@@ -137,3 +140,26 @@ def resolve_weapon(weapon_id, item, weapons):
     if chroma.get("displayName"):
         record["variantDisplayName"] = chroma["displayName"]
     return record
+
+
+def complete_weapon_loadout(items, weapons):
+    """Fill missing standard weapon slots with their catalog default skins."""
+    result = [item for item in (items or []) if isinstance(item, dict)]
+    seen = {str(item.get("weapon", "")).casefold() for item in result}
+    by_name = {str(weapon.get("displayName", "")).casefold(): weapon
+               for weapon in weapons if isinstance(weapon, dict)}
+    for name in WEAPONS:
+        if name.casefold() in seen:
+            continue
+        weapon = by_name.get(name.casefold())
+        if not weapon or not weapon.get("defaultSkinUuid"):
+            continue
+        record = resolve_weapon(weapon.get("uuid"), {"Sockets": {
+            sockets["skin"]: {"Item": {"ID": weapon["defaultSkinUuid"]}}
+        }}, weapons)
+        if record.get("metadataStatus") == "known_skin":
+            record["isDefaultFallback"] = True
+            result.append(record)
+            seen.add(name.casefold())
+    return result
+

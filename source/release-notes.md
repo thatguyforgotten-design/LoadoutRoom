@@ -1,3 +1,9 @@
-LoadoutRoom v1.0.29 restores the previous desktop presentation after reports that equipped skins were no longer visible following v1.0.28.
+LoadoutRoom v1.0.30 adds vertical page scrolling so the armory remains reachable below the match and roster panels.
 
-The earlier roster and armory layout is restored. Competitive rank fixes, auto updates, and saved background settings remain included.
+Mouse wheel and Page Up/Page Down move the main page, while the armory keeps its separate skin-list scrollbar. The previous desktop presentation, competitive rank fixes, and saved background settings remain included.
+
+Existing match stats, player loadouts, peak-rank episode and act, saved background customization, and permission-based updates remain included. Original credits and licenses are included. Python is bundled; no separate installation is needed.
+
+Live rank data still depends on Riot's current match and competitive APIs.
+
+

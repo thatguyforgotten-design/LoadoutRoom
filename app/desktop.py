@@ -276,8 +276,18 @@ class TrackerWindow:
         self.rail_connection = self.label(rail_bottom, "●  WAITING", 9, CYAN, True, anchor="w")
         self.rail_connection.pack(anchor="w", pady=(5, 0))
 
-        main = tk.Frame(workspace, bg=BG)
-        main.pack(side="left", fill="both", expand=True, pady=(0, 8))
+        main_shell = tk.Frame(workspace, bg=BG)
+        main_shell.pack(side="left", fill="both", expand=True, pady=(0, 8))
+        self.page_canvas = tk.Canvas(main_shell, bg=BG, highlightthickness=0,
+                                     yscrollincrement=32)
+        self.page_scrollbar = DarkScrollbar(main_shell, command=self.page_canvas.yview, bg=BG)
+        self.page_canvas.configure(yscrollcommand=self.page_scrollbar.set)
+        self.page_canvas.pack(side="left", fill="both", expand=True)
+        self.page_scrollbar.pack(side="right", fill="y")
+        main = tk.Frame(self.page_canvas, bg=BG)
+        self.page_window = self.page_canvas.create_window((0, 0), window=main, anchor="nw")
+        main.bind("<Configure>", self.resize_page)
+        self.page_canvas.bind("<Configure>", self.resize_page_viewport)
         head = tk.Frame(main, bg=BG, padx=12, pady=7)
         head.pack(fill="x")
         tk.Frame(main, bg=LINE, height=1).pack(fill="x", padx=12)
@@ -343,9 +353,9 @@ class TrackerWindow:
         roster_panel = tk.Frame(top, bg=BG)
         roster_panel.pack(side="left", fill="both", expand=True)
         left = roster_panel
-        inventory_panel = Surface(main, fill=PANEL, border=LINE, padding=14, radius=14)
-        inventory_panel.pack(fill="both", expand=True, padx=12, pady=(0, 4))
-        right = inventory_panel.body
+        self.inventory_panel = Surface(main, fill=PANEL, border=LINE, padding=14, radius=14)
+        self.inventory_panel.pack(fill="both", expand=True, padx=12, pady=(0, 4))
+        right = self.inventory_panel.body
         summaries = tk.Frame(stats_panel, bg=PANEL, pady=0)
         summaries.pack(fill="x")
         summaries.columnconfigure(0, weight=1)
@@ -446,6 +456,9 @@ class TrackerWindow:
         self.cards.bind("<Configure>", lambda event: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<Configure>", self.resize_inventory)
         self.root.bind("<MouseWheel>", self.scroll_equipment, add="+")
+        self.root.bind("<MouseWheel>", self.scroll_page, add="+")
+        self.root.bind("<Prior>", lambda event: self.scroll_page_key(-1), add="+")
+        self.root.bind("<Next>", lambda event: self.scroll_page_key(1), add="+")
         self.render_loadout()
 
     def status_chip(self, parent, text, color):
@@ -460,10 +473,14 @@ class TrackerWindow:
             active = name == section
             button.configure(bg="#292B29" if active else self.rail_connection.master.cget("bg"),
                              fg=FG if active else MUTED)
-        if section == "Match":
+        if section == "Home":
+            self.page_canvas.yview_moveto(0)
+        elif section == "Match":
             self.filter_team("All")
+            self.scroll_page_to(self.roster_heading)
             self.roster_heading.focus_set()
         elif section == "Armory":
+            self.scroll_page_to(self.inventory_panel)
             self.weapon_button.focus_set()
         elif section == "Personalize":
             self.customize_menu()
@@ -481,6 +498,38 @@ class TrackerWindow:
             left = index * segment
             right = width if index == len(colors) - 1 else (index + 1) * segment
             self.hero_bar.create_rectangle(left, 1, right, 6, fill=color, outline="")
+
+    def resize_page(self, event=None):
+        self.page_canvas.configure(scrollregion=self.page_canvas.bbox("all"))
+
+    def resize_page_viewport(self, event):
+        self.page_canvas.itemconfigure(self.page_window, width=event.width)
+        self.resize_page()
+
+    def scroll_page_to(self, widget):
+        self.root.update_idletasks()
+        bounds = self.page_canvas.bbox("all")
+        if not bounds:
+            return
+        total = max(1, bounds[3] - bounds[1] - self.page_canvas.winfo_height())
+        top = widget.winfo_rooty() - self.page_canvas.winfo_rooty() + self.page_canvas.canvasy(0)
+        self.page_canvas.yview_moveto(max(0.0, min(1.0, top / total)))
+
+    def scroll_page(self, event):
+        widget = event.widget
+        while widget is not None:
+            if widget == self.canvas:
+                return
+            widget = getattr(widget, "master", None)
+        delta = -int(event.delta / 120)
+        if delta == 0:
+            delta = -1 if event.delta > 0 else 1
+        self.page_canvas.yview_scroll(delta, "units")
+        return "break"
+
+    def scroll_page_key(self, direction):
+        self.page_canvas.yview_scroll(direction * 8, "units")
+        return "break"
 
     def update_hero(self, snapshot=None):
         players = (snapshot or {}).get("players", [])
@@ -957,7 +1006,10 @@ class TrackerWindow:
         widget = event.widget
         while widget is not None:
             if widget == self.canvas:
-                self.canvas.yview_scroll(-int(event.delta / 120), "units")
+                delta = -int(event.delta / 120)
+                if delta == 0:
+                    delta = -1 if event.delta > 0 else 1
+                self.canvas.yview_scroll(delta, "units")
                 return "break"
             widget = getattr(widget, "master", None)
 
@@ -1138,5 +1190,6 @@ if __name__ == "__main__":
             except Exception:
                 pass
             raise
+
 
 

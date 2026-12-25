@@ -516,11 +516,6 @@ class TrackerWindow:
         self.page_canvas.yview_moveto(max(0.0, min(1.0, top / total)))
 
     def scroll_page(self, event):
-        widget = event.widget
-        while widget is not None:
-            if widget == self.canvas:
-                return
-            widget = getattr(widget, "master", None)
         delta = -int(event.delta / 120)
         if delta == 0:
             delta = -1 if event.delta > 0 else 1
@@ -1009,6 +1004,9 @@ class TrackerWindow:
                 delta = -int(event.delta / 120)
                 if delta == 0:
                     delta = -1 if event.delta > 0 else 1
+                first, last = self.canvas.yview()
+                if (delta < 0 and first <= 0.0) or (delta > 0 and last >= 1.0):
+                    return
                 self.canvas.yview_scroll(delta, "units")
                 return "break"
             widget = getattr(widget, "master", None)

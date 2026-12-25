@@ -29,7 +29,7 @@ from src.windows_identity import set_process_identity, set_window_identity
 from src import desktop_appearance as appearance
 
 BG, PANEL, CARD, LINE = "#080909", "#101211", "#171918", "#2B2D2B"
-FG, MUTED, CORAL, BLUE, RED = "#F2F4F1", "#9B9E9A", "#FF4655", "#A5A9A6", "#FF4655"
+FG, MUTED, CORAL, BLUE, RED = "#F2F4F1", "#9B9E9A", "#FF4655", "#38BDF8", "#FF4655"
 CYAN = "#A3F36B"
 
 
@@ -114,8 +114,8 @@ class DarkScrollbar(tk.Canvas):
         self.bind("<Configure>", self.draw)
         self.bind("<Button-1>", self.press)
         self.bind("<B1-Motion>", self.drag)
-        self.bind("<Enter>", lambda event: self.itemconfigure("thumb", fill="#555955"))
-        self.bind("<Leave>", lambda event: self.itemconfigure("thumb", fill="#383B38"))
+        self.bind("<Enter>", lambda event: self.itemconfigure("thumb", fill="#465366"))
+        self.bind("<Leave>", lambda event: self.itemconfigure("thumb", fill="#303947"))
 
     def set(self, first, last):
         self.first, self.last = float(first), float(last)
@@ -130,7 +130,7 @@ class DarkScrollbar(tk.Canvas):
         self.thumb_height = max(28, int(height * (self.last - self.first)))
         self.thumb_top = int((height - self.thumb_height) * self.first / max(0.001, 1 - (self.last - self.first)))
         self.create_rectangle(2, self.thumb_top, 7, self.thumb_top + self.thumb_height,
-                              fill="#383B38", outline="", tags="thumb")
+                              fill="#303947", outline="", tags="thumb")
 
     def press(self, event):
         if self.thumb_top <= event.y <= self.thumb_top + self.thumb_height:
@@ -188,7 +188,7 @@ class TrackerWindow:
                         borderwidth=0, rowheight=54, font=("Segoe UI", 10))
         style.configure("Treeview.Heading", background=CARD, foreground=MUTED,
                         borderwidth=0, relief="flat", font=("Segoe UI Semibold", 9))
-        style.map("Treeview", background=[("selected", "#282B29")], foreground=[("selected", "white")])
+        style.map("Treeview", background=[("selected", "#202938")], foreground=[("selected", "white")])
         style.configure("TCombobox", fieldbackground=CARD, background=CARD, foreground=FG,
                         arrowcolor=FG, padding=5)
         style.map("TCombobox", fieldbackground=[("readonly", CARD)],
@@ -223,7 +223,7 @@ class TrackerWindow:
 
     def button(self, parent, title, action, accent=False):
         return tk.Button(parent, text=title, command=action, bg=CORAL if accent else CARD,
-                         fg=BG if accent else FG, activebackground="#B8FF8C" if accent else "#292B29",
+                         fg=BG if accent else FG, activebackground="#FF6875" if accent else "#273343",
                          activeforeground=BG if accent else FG, relief="flat", bd=0,
                          padx=20, pady=11, cursor="hand2", font=("Segoe UI Semibold", 10))
 
@@ -292,9 +292,9 @@ class TrackerWindow:
         self.label(head, "Room", 25, color=CYAN).pack(side="left")
         refresh_button = self.button(head, "Refresh match", self.refresh, True)
         refresh_button.configure(bg=CYAN, fg=BG, highlightthickness=1,
-                                 highlightbackground="#4F6B3B", activebackground="#B8FF8C", padx=18, pady=10)
-        refresh_button.bind("<Enter>", lambda event: refresh_button.configure(bg="#B8FF8C", highlightbackground="#779F58"))
-        refresh_button.bind("<Leave>", lambda event: refresh_button.configure(bg=CYAN, highlightbackground="#4F6B3B"))
+                                 highlightbackground="#24677A", activebackground="#A0F1FF", padx=18, pady=10)
+        refresh_button.bind("<Enter>", lambda event: refresh_button.configure(bg="#91EEFF", highlightbackground="#4BC9E8"))
+        refresh_button.bind("<Leave>", lambda event: refresh_button.configure(bg=CYAN, highlightbackground="#24677A"))
         refresh_button.pack(side="right", padx=(10, 0))
         self.update_button = self.button(head, "Updates", self.update_menu)
         self.update_button.pack(side="right", padx=(8, 0))
@@ -351,15 +351,15 @@ class TrackerWindow:
         summaries.columnconfigure(0, weight=1)
         self.team_labels, self.team_bars = {}, {}
         for column, team, color in [(0, "Blue", BLUE), (1, "Red", RED)]:
-            surface = Surface(summaries, fill="#171918" if team == "Blue" else "#21171D",
-                              border="#303331" if team == "Blue" else "#43242B", padding=8, radius=8)
+            surface = Surface(summaries, fill="#111E2B" if team == "Blue" else "#21171D",
+                              border="#263B4C" if team == "Blue" else "#43242B", padding=8, radius=8)
             surface.grid(row=column, column=0, sticky="nsew", pady=(0, 4))
             box = surface.body
             tk.Frame(box, bg=color, height=2).pack(fill="x", pady=(0, 6))
             headrow = tk.Frame(box, bg=box.cget("bg"))
             headrow.pack(fill="x")
             self.label(headrow, team.upper() + " TEAM", 8, color, True).pack(side="left")
-            pill_bg = "#282B29" if team == "Blue" else "#3B2028"
+            pill_bg = "#173044" if team == "Blue" else "#3B2028"
             coverage = tk.Label(headrow, text=tracked_text("WAITING"), bg=pill_bg, fg=color,
                                 padx=6, pady=2, font=("Segoe UI Semibold", 7))
             coverage.pack(side="right")
@@ -397,7 +397,7 @@ class TrackerWindow:
             self.tree.column(key, width=width, minwidth=40, anchor="w" if key in ("name", "agent", "rank") else "center")
         self.tree.column("name", width=190, minwidth=140)
         self.tree.column("winRate", width=65, minwidth=60, stretch=False)
-        self.tree.tag_configure("Blue", foreground="#D5D8D5", background="#171918")
+        self.tree.tag_configure("Blue", foreground="#c8dfff", background="#151f30")
         self.tree.tag_configure("Red", foreground="#f1ced9", background="#211d2c")
         scroll = ttk.Scrollbar(grid, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
@@ -414,8 +414,8 @@ class TrackerWindow:
         self.player_subtitle = self.label(right, "Select a player to inspect their weapons.", 10, MUTED, anchor="w")
         self.player_subtitle.pack(fill="x", pady=(5, 4))
         self.rank_badge = tk.Label(right, text=tracked_text("CURRENT RANK  /  WAITING"),
-            bg="#1D211E", fg=CYAN, padx=9, pady=4, highlightthickness=1,
-            highlightbackground="#343834", font=("Segoe UI Semibold", 8), anchor="w")
+            bg="#102631", fg=CYAN, padx=9, pady=4, highlightthickness=1,
+            highlightbackground="#214657", font=("Segoe UI Semibold", 8), anchor="w")
         self.rank_badge.pack(anchor="w", pady=(0, 5))
         self.peak_label = self.label(right, "PEAK RANK  /  Select a player", 10, CYAN, anchor="w")
         self.peak_label.pack(fill="x", pady=(0, 4))
@@ -425,7 +425,7 @@ class TrackerWindow:
         controls.pack(fill="x", pady=(0, 10))
         self.weapon_choices = ["All weapons"]
         self.weapon_button = tk.Button(controls, text="All weapons  ▾", command=self.open_weapon_menu,
-            bg=CARD, fg=FG, activebackground="#292B29", activeforeground=FG,
+            bg=CARD, fg=FG, activebackground="#202938", activeforeground=FG,
             relief="flat", bd=0, highlightthickness=1, highlightbackground=LINE,
             padx=12, pady=7, cursor="hand2", font=("Segoe UI Semibold", 9), anchor="w")
         self.weapon_button.pack(side="left", padx=(0, 8))
@@ -475,7 +475,7 @@ class TrackerWindow:
             return
         self.hero_bar.delete("all")
         width = max(1, self.hero_bar.winfo_width())
-        colors = ("#414441", "#5A5D5A", "#777A77", "#999C99", "#B8BBB8", "#747774")
+        colors = ("#FF4D35", "#F2286C", "#CC28B2", "#773BEA", "#354BFF", CYAN)
         segment = max(1, width // len(colors))
         for index, color in enumerate(colors):
             left = index * segment
@@ -547,8 +547,8 @@ class TrackerWindow:
         for choice in choices:
             button = tk.Button(options, text=choice, anchor="w",
                 command=lambda value=choice: self.choose_weapon(value),
-                bg="#282B29" if choice == self.weapon_filter.get() else CARD,
-                fg=FG, activebackground="#292B29", activeforeground=FG,
+                bg="#202938" if choice == self.weapon_filter.get() else CARD,
+                fg=FG, activebackground="#273343", activeforeground=FG,
                 relief="flat", bd=0, padx=10, pady=5, cursor="hand2",
                 font=("Segoe UI", 9))
             button.pack(fill="x")
@@ -880,7 +880,7 @@ class TrackerWindow:
                     "\nPeak " + player.get("peakRank", "Unavailable"))
             color = agent_color(player)
             team = player.get("team")
-            selected_bg = "#2A2D2B" if team == "Blue" else "#3A2029" if team == "Red" else "#242624"
+            selected_bg = "#123047" if team == "Blue" else "#3A2029" if team == "Red" else "#202938"
             button.configure(text=text, fg=color, bg=selected_bg if subject == self.selected else CARD,
                              activebackground=selected_bg, activeforeground=color)
             button.grid(row=index // 5, column=index % 5, sticky="nsew", padx=3, pady=3)
@@ -913,9 +913,9 @@ class TrackerWindow:
 
     def image_label(self, card, url, standard=False):
         if self.sample:
-            body_color = "#444b53" if standard else "#888D88"
-            metal_color = "#282e35" if standard else "#4A4F4A"
-            edge_color = "#69727d" if standard else "#C1C5C0"
+            body_color = "#444b53" if standard else "#58BED0"
+            metal_color = "#282e35" if standard else "#245B6C"
+            edge_color = "#69727d" if standard else "#9BEFFF"
             preview = tk.Canvas(card, height=75, bg=card.cget("bg"), highlightthickness=0)
             preview.pack(fill="x", pady=(8, 10))
             preview.create_line(35, 32, 220, 32, fill=edge_color, width=6, capstyle="round")
@@ -948,7 +948,7 @@ class TrackerWindow:
     def filter_team(self, name):
         self.team_filter = name
         for team, button in self.team_buttons.items():
-            selected_bg = {"All": "#242624", "Blue": "#2A2D2B", "Red": "#3A2029"}.get(team, CARD)
+            selected_bg = {"All": "#202938", "Blue": "#123047", "Red": "#3A2029"}.get(team, CARD)
             button.configure(bg=selected_bg if team == name else CARD)
         if self.snapshot:
             self.apply_snapshot(self.snapshot)
@@ -1007,10 +1007,10 @@ class TrackerWindow:
             radar = tk.Canvas(empty_inner, width=58, height=58, bg=PANEL,
                               highlightthickness=0)
             radar.pack(pady=(0, 12))
-            radar.create_oval(8, 8, 50, 50, outline="#444844", width=1)
-            radar.create_oval(18, 18, 40, 40, outline="#444844", width=1)
-            radar.create_line(29, 5, 29, 53, fill="#444844", width=1)
-            radar.create_line(5, 29, 53, 29, fill="#444844", width=1)
+            radar.create_oval(8, 8, 50, 50, outline="#344253", width=1)
+            radar.create_oval(18, 18, 40, 40, outline="#344253", width=1)
+            radar.create_line(29, 5, 29, 53, fill="#344253", width=1)
+            radar.create_line(5, 29, 53, 29, fill="#344253", width=1)
             radar.create_arc(8, 8, 50, 50, start=18, extent=72, style="arc",
                              outline=BLUE, width=2)
             radar.create_oval(34, 19, 39, 24, fill=CORAL, outline="")

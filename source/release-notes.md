@@ -1,9 +1,3 @@
-LoadoutRoom v1.0.28 keeps the ink-black navigation and live-match overview while replacing blue interface accents with neutral graphite gray.
+LoadoutRoom v1.0.29 restores the previous desktop presentation after reports that equipped skins were no longer visible following v1.0.28.
 
-Team identity and match data remain unchanged; only the blue team's visual treatment and blue tinted selection states move to gray. The roster and armory remain in the main workspace. Saved background text contrast follows the updated palette.
-
-Existing match stats, player loadouts, peak-rank episode and act, saved background customization, and permission-based updates remain included. Original credits and licenses are included. Python is bundled; no separate installation is needed.
-
-Live rank data still depends on Riot's current match and competitive APIs.
-
-
+The earlier roster and armory layout is restored. Competitive rank fixes, auto updates, and saved background settings remain included.
